@@ -1,5 +1,6 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { GarmentSpec, Point2, ControlPointOverrides } from '../types';
+
+import React from 'react';
+import { GarmentSpec } from '../types';
 import { VIEWBOX } from '../constants';
 import { Body } from './svgModules/Body';
 import { Sleeves } from './svgModules/Sleeves';
@@ -10,9 +11,6 @@ import { Placket } from './svgModules/Placket';
 
 interface Props {
   spec: GarmentSpec;
-  designMode?: boolean;
-  controlOverrides?: ControlPointOverrides;
-  onPointMove?: (pointId: string, x: number, y: number) => void;
 }
 
 /**
@@ -54,56 +52,7 @@ const ShoulderDetails: React.FC<Props> = ({ spec }) => {
   );
 };
 
-const GarmentRenderer: React.FC<Props> = ({
-  spec,
-  designMode = false,
-  controlOverrides = {},
-  onPointMove,
-}) => {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [draggingPointId, setDraggingPointId] = useState<string | null>(null);
-
-  const getPoint = useCallback(
-    (pointId: string, defaultPos: Point2): Point2 =>
-      controlOverrides[pointId] ?? defaultPos,
-    [controlOverrides]
-  );
-
-  const onPointDown = useCallback((pointId: string) => {
-    setDraggingPointId(pointId);
-  }, []);
-
-  useEffect(() => {
-    if (draggingPointId === null || !onPointMove) return;
-    const svg = svgRef.current;
-    const handleMove = (e: MouseEvent) => {
-      if (!svg) return;
-      const pt = svg.createSVGPoint();
-      pt.x = e.clientX;
-      pt.y = e.clientY;
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return;
-      const svgPt = pt.matrixTransform(ctm.inverse());
-      onPointMove(draggingPointId, svgPt.x, svgPt.y);
-    };
-    const handleUp = () => setDraggingPointId(null);
-    window.addEventListener('mousemove', handleMove);
-    window.addEventListener('mouseup', handleUp);
-    return () => {
-      window.removeEventListener('mousemove', handleMove);
-      window.removeEventListener('mouseup', handleUp);
-    };
-  }, [draggingPointId, onPointMove]);
-
-  const designProps = designMode
-    ? {
-        designMode: true as const,
-        controlOverrides,
-        getPoint,
-        onPointDown,
-      }
-    : {};
-
+const GarmentRenderer: React.FC<Props> = ({ spec }) => {
   return (
     <div className="relative w-full h-full bg-white border border-slate-200 rounded-xl overflow-hidden shadow-inner flex items-center justify-center">
       {/* Technical Grid Overlay */}
@@ -121,16 +70,9 @@ const GarmentRenderer: React.FC<Props> = ({
         VIEWBOX: {VIEWBOX}<br/>
         LAYER_MODE: COMPOSITE_VECTOR<br/>
         SCALE: 1:10
-        {designMode && (
-          <>
-            <br/>
-            <span className="text-amber-600 font-semibold">DESIGN MODE — drag points</span>
-          </>
-        )}
       </div>
 
       <svg
-        ref={svgRef}
         viewBox={VIEWBOX}
         className="max-h-full max-w-full drop-shadow-sm transition-all duration-300 ease-in-out"
         preserveAspectRatio="xMidYMid meet"
@@ -144,13 +86,13 @@ const GarmentRenderer: React.FC<Props> = ({
 
         {/* Modular Layering Stack: Hood > Body > Shoulders > Sleeves > Pockets > Placket > Collar */}
         <g filter="url(#blueprint-glow)">
-            <Hood spec={spec} {...designProps} />
-            <Body spec={spec} {...designProps} />
+            <Hood spec={spec} />
+            <Body spec={spec} />
             <ShoulderDetails spec={spec} />
-            <Sleeves spec={spec} {...designProps} />
+            <Sleeves spec={spec} />
             <Pockets spec={spec} />
             <Placket spec={spec} />
-            <Collar spec={spec} {...designProps} />
+            <Collar spec={spec} />
         </g>
         
         {/* Vertical Axis Ref */}

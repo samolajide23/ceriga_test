@@ -6,10 +6,6 @@ import { COLOR_PRESETS } from '../constants';
 interface Props {
   spec: GarmentSpec;
   onChange: (newSpec: GarmentSpec) => void;
-  designMode?: boolean;
-  onDesignModeToggle?: () => void;
-  onResetPoints?: () => void;
-  hasPointOverrides?: boolean;
 }
 
 // Fixed: Moved outside and made children optional to resolve TS error: 
@@ -59,14 +55,7 @@ const Toggle = ({ enabled, onChange }: { enabled: boolean, onChange: (val: boole
   </button>
 );
 
-const GarmentControls: React.FC<Props> = ({
-  spec,
-  onChange,
-  designMode = false,
-  onDesignModeToggle,
-  onResetPoints,
-  hasPointOverrides = false,
-}) => {
+const GarmentControls: React.FC<Props> = ({ spec, onChange }) => {
   const updateSpec = (path: string, value: any) => {
     const newSpec = JSON.parse(JSON.stringify(spec));
     const parts = path.split('.');
@@ -80,29 +69,6 @@ const GarmentControls: React.FC<Props> = ({
 
   return (
     <div className="h-full overflow-y-auto pr-2 custom-scrollbar">
-      <Section title="Design">
-        <ControlGroup label="Drag points (design mode)">
-          <div className="flex items-center gap-3">
-            <Toggle
-              enabled={designMode}
-              onChange={() => onDesignModeToggle?.()}
-            />
-            <span className="text-xs text-slate-500 font-mono">
-              {designMode ? 'ON — drag handles on garment' : 'OFF'}
-            </span>
-          </div>
-        </ControlGroup>
-        {hasPointOverrides && (
-          <button
-            type="button"
-            onClick={onResetPoints}
-            className="w-full text-xs font-mono py-2 rounded border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 transition-colors"
-          >
-            Reset all point overrides
-          </button>
-        )}
-      </Section>
-
       <Section title="Base Parameters">
         <ControlGroup label="Silhouette">
           <div className="grid grid-cols-3 gap-2">

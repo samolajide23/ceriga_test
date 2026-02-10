@@ -1,19 +1,12 @@
-import React, { useState, useCallback } from 'react';
-import { GarmentSpec, ControlPointOverrides } from './types';
+
+import React, { useState } from 'react';
+import { GarmentSpec } from './types';
 import { INITIAL_SPEC } from './constants';
 import GarmentRenderer from './components/GarmentRenderer';
 import GarmentControls from './components/GarmentControls';
 
 const App: React.FC = () => {
   const [spec, setSpec] = useState<GarmentSpec>(INITIAL_SPEC);
-  const [designMode, setDesignMode] = useState(false);
-  const [controlOverrides, setControlOverrides] = useState<ControlPointOverrides>({});
-
-  const onPointMove = useCallback((pointId: string, x: number, y: number) => {
-    setControlOverrides((prev) => ({ ...prev, [pointId]: { x, y } }));
-  }, []);
-
-  const onResetPoints = useCallback(() => setControlOverrides({}), []);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -44,14 +37,7 @@ const App: React.FC = () => {
       <main className="flex-1 flex overflow-hidden">
         {/* Left Sidebar: Controls */}
         <aside className="w-[380px] border-r border-slate-200 bg-white p-6 overflow-hidden flex flex-col">
-          <GarmentControls
-            spec={spec}
-            onChange={setSpec}
-            designMode={designMode}
-            onDesignModeToggle={() => setDesignMode((v) => !v)}
-            onResetPoints={onResetPoints}
-            hasPointOverrides={Object.keys(controlOverrides).length > 0}
-          />
+          <GarmentControls spec={spec} onChange={setSpec} />
         </aside>
 
         {/* Right Section: Viewport */}
@@ -67,12 +53,7 @@ const App: React.FC = () => {
           </div>
           
           <div className="flex-1 min-h-0">
-            <GarmentRenderer
-              spec={spec}
-              designMode={designMode}
-              controlOverrides={controlOverrides}
-              onPointMove={onPointMove}
-            />
+            <GarmentRenderer spec={spec} />
           </div>
 
           <footer className="flex items-center justify-center gap-8 text-[10px] font-mono text-slate-400">

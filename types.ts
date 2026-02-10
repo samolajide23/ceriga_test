@@ -41,21 +41,6 @@ export interface GarmentSpec {
   };
 }
 
-export interface Point2 {
-  x: number;
-  y: number;
-}
-
-/** Overrides for draggable control points: pointId -> { x, y } in SVG viewBox coords */
-export type ControlPointOverrides = Record<string, Point2>;
-
 export interface SVGModuleProps {
   spec: GarmentSpec;
-  /** When true, show draggable handles and use controlOverrides for point positions */
-  designMode?: boolean;
-  controlOverrides?: ControlPointOverrides;
-  /** Resolve point: use override if present, else default. */
-  getPoint?: (pointId: string, defaultPos: Point2) => Point2;
-  /** Called when user starts dragging a handle (pointId). Parent starts drag and uses onPointMove. */
-  onPointDown?: (pointId: string) => void;
 }
