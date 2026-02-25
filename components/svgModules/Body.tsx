@@ -37,8 +37,7 @@ export const Body: React.FC<SVGModuleProps> = ({ spec }) => {
     <g id="module-body">
       <path
         d={path}
-        fill={spec.color.primary}
-        fillOpacity="0.1"
+        fill="none"
         stroke={spec.color.stroke}
         strokeWidth="2.5"
         strokeLinejoin="round"

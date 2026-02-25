@@ -8,6 +8,9 @@ export const INITIAL_SPEC: GarmentSpec = {
   baseBody: {
     silhouette: "regular",
     length: "regular",
+    baseFit: "regular",
+    neckline: "option1",
+    sleeve: "option1",
   },
   modules: {
     sleeves: {
